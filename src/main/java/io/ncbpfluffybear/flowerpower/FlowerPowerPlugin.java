@@ -22,6 +22,7 @@ public class FlowerPowerPlugin extends JavaPlugin implements SlimefunAddon {
     @Override
     public void onEnable() {
         instance = this;
+        getLogger().info("✦ 🌸 Loading FlowerPower... ✦ | Original FlowerPower by NCBPFluffyBear | Maintained by wickidcow");
 
         new Metrics(this, 12349);
 
