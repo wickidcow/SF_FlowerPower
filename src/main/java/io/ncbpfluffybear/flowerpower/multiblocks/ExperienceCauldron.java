@@ -208,7 +208,7 @@ public class ExperienceCauldron extends SlimefunItem implements Listener {
 
         if (inputItems.size() == recipeItems.size()) {
             for (int i = inputItems.size() - 1; i >= 0; i--) {
-                if (SlimefunUtils.isItemSimilar(inputItems.get(i), recipeItems.get(i), false, true)) {
+                if (CraftingIngredients.matches(inputItems.get(i), recipeItems.get(i), true)) {
                     inputItems.remove(i);
                     recipeItems.remove(i);
                 } else {
