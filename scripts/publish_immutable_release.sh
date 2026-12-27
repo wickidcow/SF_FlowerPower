@@ -11,9 +11,9 @@ set -euo pipefail
 tag="v$RELEASE_VERSION"
 expected="SF_FlowerPower$RELEASE_VERSION.jar"
 marker=false
-if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/master && "$RELEASE_VERSION" == '1.0.4' ]]; then
+if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/master && "$RELEASE_VERSION" == '1.0.5' ]]; then
   test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-  git log -1 --format=%B | grep -Fq '[release-flowerpower-1.0.4]'
+  git log -1 --format=%B | grep -Fq '[release-flowerpower-1.0.5]'
   marker=true
 elif [[ "$GITHUB_EVENT_NAME" != "workflow_dispatch" || "$GITHUB_REF" != "refs/tags/$tag" ]]; then
   echo "Refusing publication: exact manual tag or explicit version marker required." >&2
@@ -63,7 +63,7 @@ digest="$(sha256sum "$jar" | awk '{print $1}')"
 echo "Creating new $tag from $GITHUB_SHA with SHA256 $digest"
 gh release create "$tag" "$jar" --repo "$GITHUB_REPOSITORY" --verify-tag \
   --target "$GITHUB_SHA" --title "SF_FlowerPower $RELEASE_VERSION" \
-  --notes "FlowerPower $RELEASE_VERSION: Java 21 plugin; see exact-head CI for compatibility and native-test limits."
+  --notes "FlowerPower $RELEASE_VERSION. Check ValhallaMMO ingredients in Magic Basin recipes without changing ordinary item comparisons. Requires the new Legacy crafting hook for ValhallaMMO support."
 mkdir -p verified-release
 gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$OUTPUT_NAME" --dir verified-release
 cmp "$jar" "verified-release/$OUTPUT_NAME"

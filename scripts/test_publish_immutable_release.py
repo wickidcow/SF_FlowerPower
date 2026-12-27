@@ -95,11 +95,11 @@ class ImmutableReleaseTest(unittest.TestCase):
         pom = ET.parse(ROOT / "pom.xml")
         version = pom.getroot().find("{http://maven.apache.org/POM/4.0.0}version")
         self.assertIsNotNone(version)
-        self.assertEqual("1.0.4", version.text)
+        self.assertEqual("1.0.5", version.text)
         workflow = WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn('RELEASE_VERSION: "1.0.4"', workflow)
-        self.assertIn('OUTPUT_NAME: "SF_FlowerPower1.0.4.jar"', workflow)
-        self.assertIn("name: Publish 1.0.4 raw JAR", workflow)
+        self.assertIn('RELEASE_VERSION: "1.0.5"', workflow)
+        self.assertIn('OUTPUT_NAME: "SF_FlowerPower1.0.5.jar"', workflow)
+        self.assertIn("name: Publish 1.0.5 raw JAR", workflow)
         self.assertIn("-Dpaper.version=26.3.build.176-stable", workflow)
         self.assertIn("name: FlowerPower", workflow)
         self.assertIn("main: io.ncbpfluffybear.flowerpower.FlowerPowerPlugin", workflow)
@@ -110,7 +110,7 @@ class ImmutableReleaseTest(unittest.TestCase):
     def test_workflow_does_not_publish_on_push_or_pr(self):
         workflow = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("permissions:\n  contents: read", workflow)
-        self.assertIn("    if: >-\n      (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/v')) ||\n      (github.event_name == 'push' && github.ref == 'refs/heads/master' &&\n       contains(github.event.head_commit.message, '[release-flowerpower-1.0.4]'))", workflow)
+        self.assertIn("    if: >-\n      (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/v')) ||\n      (github.event_name == 'push' && github.ref == 'refs/heads/master' &&\n       contains(github.event.head_commit.message, '[release-flowerpower-1.0.5]'))", workflow)
         self.assertIn("needs: compatibility", workflow)
         self.assertIn("run: bash scripts/publish_immutable_release.sh", workflow)
         self.assertIn("test_*.py", workflow)
@@ -179,10 +179,10 @@ class ImmutableReleaseTest(unittest.TestCase):
 
     def marker_fixture(self):
         self.env.update(GITHUB_EVENT_NAME="push", GITHUB_REF="refs/heads/master",
-                        RELEASE_VERSION="1.0.4", OUTPUT_NAME="SF_FlowerPower1.0.4.jar",
-                        GIT_MARKER="[release-flowerpower-1.0.4]")
+                        RELEASE_VERSION="1.0.5", OUTPUT_NAME="SF_FlowerPower1.0.5.jar",
+                        GIT_MARKER="[release-flowerpower-1.0.5]")
         self.jar = self.work / "dist" / self.env["OUTPUT_NAME"]
-        self.rewrite_jar("name: FlowerPower\nversion: 1.0.4\n")
+        self.rewrite_jar("name: FlowerPower\nversion: 1.0.5\n")
 
     def test_exact_marker_creates_tag_and_roundtrips(self):
         self.marker_fixture()
@@ -190,7 +190,7 @@ class ImmutableReleaseTest(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertEqual(1, sum("api --method POST" in c for c in self.calls()))
         self.assertEqual(1, sum("release create" in c for c in self.calls()))
-        self.assertIn("release download v1.0.4", self.calls()[-1])
+        self.assertIn("release download v1.0.5", self.calls()[-1])
 
     def test_unmarked_current_version_push_is_refused(self):
         self.marker_fixture()
