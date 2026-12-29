@@ -22,7 +22,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.CauldronLevelChangeEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import utils.ItemStackComparator;
 import utils.Utils;
 
 import java.util.ArrayList;
@@ -194,33 +193,11 @@ public class ExperienceCauldron extends SlimefunItem implements Listener {
     }
 
     private static ItemStack checkRecipe(List<ItemStack> frameItems, ItemStack[] recipeInputs) {
-        List<ItemStack> inputItems = new ArrayList<>(frameItems);
-        List<ItemStack> recipeItems = new ArrayList<>();
-
-        for (ItemStack recipeItem : recipeInputs) {
-            if (recipeItem != null) {
-                recipeItems.add(recipeItem);
-            }
+        if (!BasinRecipe.matches(frameItems, recipeInputs,
+                (actual, expected) -> CraftingIngredients.matches(actual, expected, true))) {
+            return null;
         }
-
-        inputItems.sort(new ItemStackComparator());
-        recipeItems.sort(new ItemStackComparator());
-
-        if (inputItems.size() == recipeItems.size()) {
-            for (int i = inputItems.size() - 1; i >= 0; i--) {
-                if (CraftingIngredients.matches(inputItems.get(i), recipeItems.get(i), true)) {
-                    inputItems.remove(i);
-                    recipeItems.remove(i);
-                } else {
-                    return null;
-                }
-            }
-        }
-
-        if (inputItems.isEmpty() && recipeItems.isEmpty()) {
-            return RecipeType.getRecipeOutputList(MAGIC_BASIN, recipeInputs);
-        }
-        return null;
+        return RecipeType.getRecipeOutputList(MAGIC_BASIN, recipeInputs);
     }
 
     private ItemStack getOutput(List<ItemStack> frameItems) {
